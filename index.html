@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warrior on Scooter - Coloring App</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; background-color: #f0f0f0; }
+        header { width: 100%; padding: 20px; }
+        h1 { font-size: 48px; margin: 0; line-height: 0.9; }
+        
+        .main-container { display: flex; gap: 40px; padding: 20px; max-width: 1200px; }
+        
+        /* Area Disegno */
+        .canvas-container { position: relative; background: white; border: 1px solid #ccc; cursor: crosshair; }
+        canvas { position: absolute; top: 0; left: 0; }
+        #imageLayer { z-index: 2; pointer-events: none; } /* L'immagine sta sopra */
+        #drawLayer { z-index: 1; } /* Il colore sta sotto */
+
+        /* Interfaccia */
+        .sidebar { display: flex; flex-direction: column; gap: 20px; width: 300px; }
+        .instructions { font-size: 14px; line-height: 1.4; }
+        .menu-item { border: 1px solid black; border-radius: 20px; padding: 10px 20px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .submenu { border: 1px solid black; border-radius: 15px; padding: 15px; background: white; display: none; }
+        .submenu.active { display: block; }
+        
+        .color-tools { display: flex; flex-direction: column; gap: 10px; }
+        .btn { background: none; border: none; cursor: pointer; text-align: left; font-weight: bold; padding: 5px 0; }
+        input[type="color"] { border: none; width: 100%; height: 30px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>warrior on<br>scooter</h1> 
+</header>
+
+<div class="main-container">
+    <div class="canvas-container" id="container" style="width: 600px; height: 600px;">
+        <canvas id="drawLayer" width="600" height="600"></canvas>
+        <canvas id="imageLayer" width="600" height="600"></canvas>
+    </div>
+
+    <div class="sidebar">
+        <div class="instructions">
+            <strong>INSTRUCTIONS</strong> [cite: 10]<br>
+            Color your warrior as you like, [cite: 11]<br>
+            you are free to use any technique. [cite: 12]<br>
+            Give him a name and write your name and the date. [cite: 13, 14]<br><br>
+            Send the result to @ruspice_piccante [cite: 15]
+        </div>
+
+        <div>
+            <div class="menu-item" onclick="toggleMenu('tableMenu')">TABLE WORK <span>▼</span></div> [cite: 16, 17]
+            <div id="tableMenu" class="submenu">
+                <div class="color-tools">
+                    <button class="btn" onclick="setTool('brush')">BRUSH</button> [cite: 32]
+                    <button class="btn" onclick="setTool('rubber')">RUBBER</button> [cite: 34]
+                    <button class="btn" onclick="clearCanvas()">DELETE</button> [cite: 36]
+                    <label>COLOR</label> [cite: 37]
+                    <input type="color" id="colorPicker" value="#ff0000">
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="menu-item" onclick="toggleMenu('downloadMenu')">DOWNLOAD <span>▼</span></div> [cite: 18]
+            <div id="downloadMenu" class="submenu">
+                <a href="warrior_A4.pdf" download>A4</a><br> 
+                <a href="warrior_A3.pdf" download>A3</a><br> [cite: 30]
+                <a href="warrior_30x40.pdf" download>30 x 40 CM</a><br> [cite: 31]
+                <a href="warrior_100x70.pdf" download>100 x 70 CM</a> [cite: 31]
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const drawCanvas = document.getElementById('drawLayer');
+    const drawCtx = drawCanvas.getContext('2d');
+    const imgCanvas = document.getElementById('imageLayer');
+    const imgCtx = imgCanvas.getContext('2d');
+    const colorPicker = document.getElementById('colorPicker');
+    
+    let painting = false;
+    let tool = 'brush';
+
+    // Caricamento immagine.png
+    const img = new Image();
+    img.src = 'immagine.png'; 
+    img.onload = () => {
+        imgCtx.drawImage(img, 0, 0, 600, 600);
+    };
+
+    function startPosition(e) {
+        painting = true;
+        draw(e);
+    }
+
+    function finishedPosition() {
+        painting = false;
+        drawCtx.beginPath();
+    }
+
+    function draw(e) {
+        if (!painting) return;
+        
+        const rect = drawCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        drawCtx.lineWidth = 10;
+        drawCtx.lineCap = 'round';
+        
+        if (tool === 'rubber') {
+            drawCtx.globalCompositeOperation = 'destination-out';
+            drawCtx.lineWidth = 20;
+        } else {
+            drawCtx.globalCompositeOperation = 'source-over';
+            drawCtx.strokeStyle = colorPicker.value;
+        }
+
+        drawCtx.lineTo(x, y);
+        drawCtx.stroke();
+        drawCtx.beginPath();
+        drawCtx.moveTo(x, y);
+    }
+
+    // Eventi Mouse
+    drawCanvas.addEventListener('mousedown', startPosition);
+    drawCanvas.addEventListener('mouseup', finishedPosition);
+    drawCanvas.addEventListener('mousemove', draw);
+
+    // Funzioni Utility
+    function setTool(t) { tool = t; }
+    
+    function clearCanvas() {
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    }
+
+    function toggleMenu(id) {
+        document.getElementById(id).classList.toggle('active');
+    }
+</script>
+
+</body>
+</html>
