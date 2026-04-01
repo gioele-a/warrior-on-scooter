@@ -5,71 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Warrior on Scooter - Coloring App</title>
     <style>
-        body { font-family: sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; background-color: #f0f0f0; }
-        header { width: 100%; padding: 20px; }
-        h1 { font-size: 48px; margin: 0; line-height: 0.9; }
+        /* Base e Layout */
+        body { font-family: sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; background-color: white; overflow-x: hidden; }
         
-        .main-container { display: flex; gap: 40px; padding: 20px; max-width: 1200px; }
+        /* Header - Titolo grande */
+        header { width: 100%; padding: 5px 0 0px 40px; max-width: 1400px; align-self: flex-start; z-index: 0; }
+        .logo { max-width: 650px; height: auto; display: block; }
         
-        /* Area Disegno */
-        .canvas-container { position: relative; background: white; border: 1px solid #ccc; cursor: crosshair; }
-        canvas { position: absolute; top: 0; left: 0; }
-        #imageLayer { z-index: 2; pointer-events: none; } /* L'immagine sta sopra */
-        #drawLayer { z-index: 1; } /* Il colore sta sotto */
+        /* Container principale alzato */
+        .main-container { 
+            display: flex; 
+            gap: 40px; 
+            padding: 0px 40px; 
+            max-width: 1400px; 
+            width: 100%; 
+            align-items: flex-start; 
+            margin-top: -115px; 
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Area Disegno - image-rendering: pixelated elimina la sfocatura dei bordi */
+        .canvas-container { position: relative; width: 700px; height: 700px; cursor: none; line-height: 0; border: none; }
+        canvas { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            /* Queste tre righe forzano la nitidezza estrema */
+            image-rendering: optimizeSpeed;             
+            image-rendering: -moz-crisp-edges;          
+            image-rendering: pixelated;                 
+        }
+        #imageLayer { z-index: 2; pointer-events: none; } 
+        #drawLayer { z-index: 1; }
+        
+        #brushCursor { position: fixed; width: 15px; height: 15px; border: 1px solid rgba(0,0,0,0.3); border-radius: 50%; pointer-events: none; z-index: 999; transform: translate(-50%, -50%); display: none; }
 
-        /* Interfaccia */
-        .sidebar { display: flex; flex-direction: column; gap: 20px; width: 300px; }
-        .instructions { font-size: 14px; line-height: 1.4; }
-        .menu-item { border: 1px solid black; border-radius: 20px; padding: 10px 20px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-        .submenu { border: 1px solid black; border-radius: 15px; padding: 15px; background: white; display: none; }
+        /* Sidebar */
+        .sidebar { display: flex; flex-direction: column; gap: 15px; width: 400px; padding-top: 135px; } 
+        .instructions { font-size: 15px; line-height: 1.1; color: #000; margin-bottom: 5px; }
+        .instructions strong { font-weight: bold; margin-bottom: 5px; display: block; font-size: 16px; }
+        
+        .menu-item { border: 1px solid black; border-radius: 30px; padding: 10px 25px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: bold; background: white; font-size: 17px; margin-bottom: 5px; }
+        .submenu { border: 1px solid black; border-radius: 20px; padding: 15px; background: white; display: none; margin-bottom: 10px; }
         .submenu.active { display: block; }
         
         .color-tools { display: flex; flex-direction: column; gap: 10px; }
-        .btn { background: none; border: none; cursor: pointer; text-align: left; font-weight: bold; padding: 5px 0; }
-        input[type="color"] { border: none; width: 100%; height: 30px; cursor: pointer; }
+        .btn { background: none; border: none; cursor: pointer; text-align: left; font-weight: bold; font-size: 15px; padding: 5px 0; width: 100%; text-transform: uppercase; }
+        input[type="color"] { border: 1px solid #000; width: 100%; height: 40px; cursor: pointer; background: white; padding: 0; }
+        .download-links a { display: block; color: black; text-decoration: none; padding: 6px 0; font-size: 15px; }
     </style>
 </head>
 <body>
 
+<div id="brushCursor"></div>
+
 <header>
-    <h1>warrior on<br>scooter</h1> 
+    <img src="titolo.png" alt="warrior on scooter" class="logo" onerror="this.style.display='none'; this.after('warrior on scooter');">
 </header>
 
 <div class="main-container">
-    <div class="canvas-container" id="container" style="width: 600px; height: 600px;">
-        <canvas id="drawLayer" width="600" height="600"></canvas>
-        <canvas id="imageLayer" width="600" height="600"></canvas>
+    <div class="canvas-container" id="container">
+        <canvas id="drawLayer" width="700" height="700"></canvas>
+        <canvas id="imageLayer" width="700" height="700"></canvas>
     </div>
 
     <div class="sidebar">
         <div class="instructions">
-            <strong>INSTRUCTIONS</strong> [cite: 10]<br>
-            Color your warrior as you like, [cite: 11]<br>
-            you are free to use any technique. [cite: 12]<br>
-            Give him a name and write your name and the date. [cite: 13, 14]<br><br>
-            Send the result to @ruspice_piccante [cite: 15]
+            <strong>INSTRUCTIONS</strong>
+            Color your warrior as you like,<br>
+            you are free to use any technique.<br>
+            Give him a name and<br>
+            write your name and the date.<br><br>
+            Send the result to<br>
+            @ruspice_piccante
         </div>
 
-        <div>
-            <div class="menu-item" onclick="toggleMenu('tableMenu')">TABLE WORK <span>▼</span></div> [cite: 16, 17]
-            <div id="tableMenu" class="submenu">
-                <div class="color-tools">
-                    <button class="btn" onclick="setTool('brush')">BRUSH</button> [cite: 32]
-                    <button class="btn" onclick="setTool('rubber')">RUBBER</button> [cite: 34]
-                    <button class="btn" onclick="clearCanvas()">DELETE</button> [cite: 36]
-                    <label>COLOR</label> [cite: 37]
-                    <input type="color" id="colorPicker" value="#ff0000">
-                </div>
+        <div class="menu-item" onclick="toggleMenu('tableMenu')">TABLE WORK <span>▼</span></div>
+        <div id="tableMenu" class="submenu">
+            <div class="color-tools">
+                <button class="btn" onclick="setTool('brush')">BRUSH</button>
+                <button class="btn" onclick="setTool('rubber')">RUBBER</button>
+                <button class="btn" onclick="clearCanvas()">DELETE</button>
+                <label style="font-weight: bold; font-size: 14px;">COLOR</label>
+                <input type="color" id="colorPicker" value="#ff0000">
             </div>
         </div>
 
-        <div>
-            <div class="menu-item" onclick="toggleMenu('downloadMenu')">DOWNLOAD <span>▼</span></div> [cite: 18]
-            <div id="downloadMenu" class="submenu">
-                <a href="warrior_A4.pdf" download>A4</a><br> 
-                <a href="warrior_A3.pdf" download>A3</a><br> [cite: 30]
-                <a href="warrior_30x40.pdf" download>30 x 40 CM</a><br> [cite: 31]
-                <a href="warrior_100x70.pdf" download>100 x 70 CM</a> [cite: 31]
+        <div class="menu-item" onclick="toggleMenu('downloadMenu')">DOWNLOAD <span>▼</span></div>
+        <div id="downloadMenu" class="submenu">
+            <div class="download-links">
+                <a href="warrior_A4.pdf" download>A4</a>
+                <a href="warrior_A3.pdf" download>A3</a>
+                <a href="warrior_30x40.pdf" download>30 X 40 CM</a>
+                <a href="warrior_100x70.pdf" download>100 X 70 CM</a>
             </div>
         </div>
     </div>
@@ -81,44 +110,52 @@
     const imgCanvas = document.getElementById('imageLayer');
     const imgCtx = imgCanvas.getContext('2d');
     const colorPicker = document.getElementById('colorPicker');
+    const brushCursor = document.getElementById('brushCursor');
+    const container = document.getElementById('container');
     
     let painting = false;
     let tool = 'brush';
 
-    // Caricamento immagine.png
     const img = new Image();
     img.src = 'immagine.png'; 
     img.onload = () => {
-        imgCtx.drawImage(img, 0, 0, 600, 600);
+        imgCtx.clearRect(0, 0, 700, 700);
+        // Disabilita lo smoothing del canvas per mantenere i bordi taglienti
+        imgCtx.imageSmoothingEnabled = false;
+        imgCtx.drawImage(img, 0, 0, 700, 700);
     };
 
-    function startPosition(e) {
-        painting = true;
-        draw(e);
+    window.addEventListener('mousemove', (e) => {
+        brushCursor.style.left = e.clientX + 'px';
+        brushCursor.style.top = e.clientY + 'px';
+    });
+
+    container.addEventListener('mouseenter', () => { brushCursor.style.display = 'block'; updateCursor(); });
+    container.addEventListener('mouseleave', () => { brushCursor.style.display = 'none'; });
+
+    function updateCursor() {
+        brushCursor.style.backgroundColor = tool === 'rubber' ? 'white' : colorPicker.value;
+        brushCursor.style.width = tool === 'rubber' ? '40px' : '15px';
+        brushCursor.style.height = tool === 'rubber' ? '40px' : '15px';
+        brushCursor.style.border = tool === 'rubber' ? '1px solid black' : '1px solid rgba(0,0,0,0.3)';
     }
 
-    function finishedPosition() {
-        painting = false;
-        drawCtx.beginPath();
-    }
+    colorPicker.addEventListener('input', updateCursor);
 
+    function startPosition(e) { painting = true; draw(e); }
+    function finishedPosition() { painting = false; drawCtx.beginPath(); }
+    
     function draw(e) {
         if (!painting) return;
-        
         const rect = drawCanvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        drawCtx.lineWidth = 10;
         drawCtx.lineCap = 'round';
-        
-        if (tool === 'rubber') {
-            drawCtx.globalCompositeOperation = 'destination-out';
-            drawCtx.lineWidth = 20;
-        } else {
-            drawCtx.globalCompositeOperation = 'source-over';
-            drawCtx.strokeStyle = colorPicker.value;
-        }
+        drawCtx.lineJoin = 'round';
+        drawCtx.lineWidth = tool === 'rubber' ? 40 : 15;
+        drawCtx.globalCompositeOperation = tool === 'rubber' ? 'destination-out' : 'source-over';
+        drawCtx.strokeStyle = colorPicker.value;
 
         drawCtx.lineTo(x, y);
         drawCtx.stroke();
@@ -126,22 +163,19 @@
         drawCtx.moveTo(x, y);
     }
 
-    // Eventi Mouse
     drawCanvas.addEventListener('mousedown', startPosition);
-    drawCanvas.addEventListener('mouseup', finishedPosition);
+    window.addEventListener('mouseup', finishedPosition);
     drawCanvas.addEventListener('mousemove', draw);
 
-    // Funzioni Utility
-    function setTool(t) { tool = t; }
+    function setTool(t) { tool = t; updateCursor(); }
+    function clearCanvas() { if(confirm("Cancellare tutto il colore?")) drawCtx.clearRect(0, 0, 700, 700); }
     
-    function clearCanvas() {
-        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-    }
-
     function toggleMenu(id) {
-        document.getElementById(id).classList.toggle('active');
+        const menu = document.getElementById(id);
+        const isActive = menu.classList.contains('active');
+        document.querySelectorAll('.submenu').forEach(m => m.classList.remove('active'));
+        if (!isActive) menu.classList.add('active');
     }
 </script>
-
 </body>
 </html>
